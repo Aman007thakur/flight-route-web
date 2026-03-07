@@ -1,0 +1,6 @@
+Delhi Mumbai 1400 5000 120
+Delhi Bangalore 2100 7000 180
+Mumbai Chennai 1300 4500 110
+Bangalore Chennai 350 2000 60
+Kolkata Delhi 1500 5500 130
+Hyderabad Bangalore 570 3000 90

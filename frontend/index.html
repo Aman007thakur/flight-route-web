@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Flight Route Optimizer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+<h1>✈ Flight Route Optimization System</h1>
+</header>
+
+<div class="search-card">
+
+<h2>Search Best Flight Route</h2>
+
+<label>Source City</label>
+<input type="text" id="src" placeholder="Enter source city">
+
+<label>Destination City</label>
+<input type="text" id="dest" placeholder="Enter destination city">
+
+<label>Optimization Type</label>
+
+<select id="type">
+<option value="distance">Shortest Distance</option>
+<option value="cost">Lowest Cost</option>
+<option value="time">Fastest Route</option>
+</select>
+
+<button onclick="findRoute()">Search Route</button>
+
+</div>
+
+<div class="result-card">
+
+<h2>Result</h2>
+
+<pre id="result">No route searched yet</pre>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
