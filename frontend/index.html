@@ -4,6 +4,8 @@
 <head>
 <title>Flight Route Optimizer</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
 </head>
 
 <body>
@@ -16,7 +18,7 @@
 
 <h2>Search Best Flight Route</h2>
 <h3>Route Visualization</h3>
-<div id="graph" style="height:400px;border:1px solid #ccc;"></div>
+<div id="map" style="height:500px;border:1px solid #ccc;"></div>
 
 <label>Source City</label>
 <input type="text" id="src" placeholder="Enter source city">
@@ -46,6 +48,7 @@
 
 <script src="script.js"></script>
 <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
 
 </body>
 </html>

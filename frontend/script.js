@@ -1,3 +1,13 @@
+const cityCoordinates = {
+
+Delhi: [28.6139, 77.2090],
+Mumbai: [19.0760, 72.8777],
+Bangalore: [12.9716, 77.5946],
+Chennai: [13.0827, 80.2707],
+Kolkata: [22.5726, 88.3639],
+Hyderabad: [17.3850, 78.4867]
+
+};
 async function findRoute(){
 
 const src = document.getElementById("src").value;
@@ -31,7 +41,7 @@ const routeCities = routeLine
 .split(" ")
 .filter(city => city !== "");
 drawGraph(routeCities);
-
+drawMap(routeCities);
 }
 
 /* -------- END -------- */
@@ -88,4 +98,31 @@ function drawGraph(route) {
     };
 
     new vis.Network(container, data, options);
+}
+function drawMap(route){
+
+const map = L.map('map').setView([20.5937, 78.9629], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+maxZoom: 18
+}).addTo(map);
+
+const latlngs = [];
+
+for(let city of route){
+
+const coord = cityCoordinates[city];
+
+if(coord){
+
+L.marker(coord).addTo(map).bindPopup(city);
+
+latlngs.push(coord);
+
+}
+
+}
+
+L.polyline(latlngs, {color:'blue'}).addTo(map);
+
 }
