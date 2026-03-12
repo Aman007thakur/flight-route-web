@@ -1,3 +1,9 @@
+const planeIcon = L.icon({
+iconUrl: "614.png",
+iconSize: [40,40],
+iconAnchor: [20,20]
+});
+
 const cityCoordinates = {
 
 Delhi: [28.6139, 77.2090],
@@ -40,7 +46,6 @@ const routeCities = routeLine
 .trim()
 .split(" ")
 .filter(city => city !== "");
-drawGraph(routeCities);
 drawMap(routeCities);
 }
 
@@ -55,56 +60,18 @@ document.getElementById("result").innerText="Server error.";
 
 }
 
+let map;
 
-function drawGraph(route) {
-
-    const nodes = [];
-    const edges = [];
-
-    for (let i = 0; i < route.length; i++) {
-
-        nodes.push({
-            id: i,
-            label: route[i],
-            color :i === 0 ? "green" : (i === route.length - 1 ? "red" : "blue")    
-        });
-
-        if (i > 0) {
-            edges.push({
-                from: i - 1,
-                to: i
-            });
-        }
-    }
-
-    const container = document.getElementById("graph");
-
-    const data = {
-        nodes: new vis.DataSet(nodes),
-        edges: new vis.DataSet(edges)
-    };
-
-    const options = {
-        edges: {
-            arrows: "to"
-        },
-        nodes: {
-            shape: "dot",
-            size: 20
-        },
-        physics: {
-            enabled: true
-        }
-    };
-
-    new vis.Network(container, data, options);
-}
 function drawMap(route){
 
-const map = L.map('map').setView([20.5937, 78.9629], 5);
+if(map){
+map.remove();
+}
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-maxZoom: 18
+map = L.map('map').setView([20.5937,78.9629],5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+maxZoom:18
 }).addTo(map);
 
 const latlngs = [];
@@ -115,7 +82,9 @@ const coord = cityCoordinates[city];
 
 if(coord){
 
-L.marker(coord).addTo(map).bindPopup(city);
+L.marker(coord)
+.addTo(map)
+.bindPopup(city);
 
 latlngs.push(coord);
 
@@ -123,6 +92,52 @@ latlngs.push(coord);
 
 }
 
-L.polyline(latlngs, {color:'blue'}).addTo(map);
+L.polyline(latlngs,{
+color:'blue',
+weight:4
+}).addTo(map);
+
+
+/* ✈ ANIMATION */
+
+let plane = L.marker(latlngs[0],{icon:planeIcon}).addTo(map);
+
+let i = 0;
+
+function movePlane(){
+
+if(i >= latlngs.length-1){
+return;
+}
+
+let start = latlngs[i];
+let end = latlngs[i+1];
+
+let steps = 100;
+let step = 0;
+
+let latStep = (end[0]-start[0])/steps;
+let lngStep = (end[1]-start[1])/steps;
+
+let interval = setInterval(()=>{
+
+step++;
+
+let newLat = start[0] + latStep*step;
+let newLng = start[1] + lngStep*step;
+
+plane.setLatLng([newLat,newLng]);
+
+if(step >= steps){
+clearInterval(interval);
+i++;
+movePlane();
+}
+
+},30);
+
+}
+
+movePlane();
 
 }
