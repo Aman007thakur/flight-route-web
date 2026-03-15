@@ -1,6 +1,8 @@
-const planeIcon = L.icon({
-iconUrl: "614.png",
-iconSize: [40,40],
+const planeIcon = L.divIcon({
+className: 'plane-icon',
+html: "✈",
+// iconUrl: "614.png",
+iconSize: [30,30],
 iconAnchor: [20,20]
 });
 
@@ -61,7 +63,43 @@ document.getElementById("result").innerText="Server error.";
 }
 
 let map;
+function createCurve(start, end){
 
+const points = [];
+
+let lat1 = start[0];
+let lng1 = start[1];
+
+let lat2 = end[0];
+let lng2 = end[1];
+
+/* midpoint */
+let midLat = (lat1 + lat2)/2;
+let midLng = (lng1 + lng2)/2;
+
+/* curve offset */
+midLat += 2;
+
+/* create curve */
+for(let t=0; t<=1; t+=0.02){
+
+let lat =
+(1-t)*(1-t)*lat1 +
+2*(1-t)*t*midLat +
+t*t*lat2;
+
+let lng =
+(1-t)*(1-t)*lng1 +
+2*(1-t)*t*midLng +
+t*t*lng2;
+
+points.push([lat,lng]);
+
+}
+
+return points;
+
+}
 function drawMap(route){
 
 if(map){
@@ -92,52 +130,61 @@ latlngs.push(coord);
 
 }
 
-L.polyline(latlngs,{
+const curvePath = [];
+
+for(let i=0;i<latlngs.length-1;i++){
+
+const curve = createCurve(latlngs[i], latlngs[i+1]);
+
+curvePath.push(...curve);
+
+}
+
+L.polyline(curvePath,{
 color:'blue',
 weight:4
 }).addTo(map);
 
 
 /* ✈ ANIMATION */
+let plane = L.marker(curvePath[0],{
+icon:planeIcon,
+rotationAngle:0
+}).addTo(map);
 
-let plane = L.marker(latlngs[0],{icon:planeIcon}).addTo(map);
+let index = 0;
 
-let i = 0;
+function animatePlane(){
 
-function movePlane(){
+if(index >= curvePath.length-1) return;
 
-if(i >= latlngs.length-1){
-return;
-}
+let current = curvePath[index];
+let next = curvePath[index+1];
 
-let start = latlngs[i];
-let end = latlngs[i+1];
+plane.setLatLng(current);
 
-let steps = 100;
-let step = 0;
+/* calculate direction */
 
-let latStep = (end[0]-start[0])/steps;
-let lngStep = (end[1]-start[1])/steps;
+let angle = getAngle(current,next);
 
-let interval = setInterval(()=>{
+plane.setRotationAngle(angle);
 
-step++;
+index++;
 
-let newLat = start[0] + latStep*step;
-let newLng = start[1] + lngStep*step;
-
-plane.setLatLng([newLat,newLng]);
-
-if(step >= steps){
-clearInterval(interval);
-i++;
-movePlane();
-}
-
-},30);
+requestAnimationFrame(animatePlane);
 
 }
 
-movePlane();
+animatePlane();
+}
+function getAngle(start, end){
 
+let dy = end[0] - start[0];
+let dx = end[1] - start[1];
+
+let angle = Math.atan2(dx,dy) * 180 / Math.PI;
+
+// angle = angle + 90;
+
+return angle;
 }
