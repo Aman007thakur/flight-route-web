@@ -4,3 +4,5 @@ Mumbai Chennai 1300 4500 110
 Bangalore Chennai 350 2000 60
 Kolkata Delhi 1500 5500 130
 Hyderabad Bangalore 570 3000 90
+Delhi Ranchi  1006 5000 110
+Ranchi Delhi 1006 5050 110

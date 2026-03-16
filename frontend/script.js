@@ -13,8 +13,8 @@ Mumbai: [19.0760, 72.8777],
 Bangalore: [12.9716, 77.5946],
 Chennai: [13.0827, 80.2707],
 Kolkata: [22.5726, 88.3639],
-Hyderabad: [17.3850, 78.4867]
-
+Hyderabad: [17.3850, 78.4867],
+Ranchi:[23.3167, 85.3333],
 };
 async function findRoute(){
 
@@ -153,23 +153,25 @@ rotationAngle:0
 }).addTo(map);
 
 let index = 0;
+let speed = 0.5;   // controls animation speed
 
 function animatePlane(){
 
-if(index >= curvePath.length-1) return;
+if(index >= curvePath.length - 1) return;
 
-let current = curvePath[index];
-let next = curvePath[index+1];
+let current = curvePath[Math.floor(index)];
+let next = curvePath[Math.floor(index) + 1];
 
 plane.setLatLng(current);
 
-/* calculate direction */
+/* rotate plane toward next point */
 
-let angle = getAngle(current,next);
+let angle = getAngle(current, next);
+plane.setRotationAngle(angle + 270);
 
-plane.setRotationAngle(angle);
+/* move along curve */
 
-index++;
+index += speed;
 
 requestAnimationFrame(animatePlane);
 
@@ -179,12 +181,20 @@ animatePlane();
 }
 function getAngle(start, end){
 
-let dy = end[0] - start[0];
-let dx = end[1] - start[1];
+const lat1 = start[0] * Math.PI / 180;
+const lat2 = end[0] * Math.PI / 180;
 
-let angle = Math.atan2(dx,dy) * 180 / Math.PI;
+const dLon = (end[1] - start[1]) * Math.PI / 180;
 
-// angle = angle + 90;
+const y = Math.sin(dLon) * Math.cos(lat2);
+const x =
+Math.cos(lat1) * Math.sin(lat2) -
+Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
 
-return angle;
+let bearing = Math.atan2(y, x) * 180 / Math.PI;
+
+bearing = (bearing + 360) % 360;
+
+return bearing;
+
 }
