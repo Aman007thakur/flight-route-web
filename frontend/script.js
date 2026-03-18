@@ -73,14 +73,14 @@ let lng1 = start[1];
 let lat2 = end[0];
 let lng2 = end[1];
 
-/* midpoint */
+
 let midLat = (lat1 + lat2)/2;
 let midLng = (lng1 + lng2)/2;
 
-/* curve offset */
+
 midLat += 2;
 
-/* create curve */
+
 for(let t=0; t<=1; t+=0.02){
 
 let lat =
@@ -196,5 +196,24 @@ let bearing = Math.atan2(y, x) * 180 / Math.PI;
 bearing = (bearing + 360) % 360;
 
 return bearing;
+
+}
+async function loadHistory(){
+
+const res = await fetch("http://localhost:3000/history");
+const data = await res.json();
+
+const list = document.getElementById("historyList");
+list.innerHTML = "";
+
+data.forEach(item => {
+
+const li = document.createElement("li");
+
+li.innerText = `${item.source} → ${item.destination} (${item.type})`;
+
+list.appendChild(li);
+
+});
 
 }
