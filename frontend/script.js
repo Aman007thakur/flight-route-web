@@ -1,3 +1,10 @@
+window.addEventListener("submit", function(e){
+    e.preventDefault();
+    console.log("Form submit blocked");
+}); 
+
+console.log("JS Loaded");
+let isSearching = false;
 const planeIcon = L.divIcon({
 className: 'plane-icon',
 html: "✈",
@@ -16,16 +23,22 @@ Kolkata: [22.5726, 88.3639],
 Hyderabad: [17.3850, 78.4867],
 Ranchi:[23.3167, 85.3333],
 };
-async function findRoute(){
+async function findRoute(event){
+console.log("Function started");  
+if(isSearching) return;
+isSearching = true;
 
+console.log("Button clicked");    
 const src = document.getElementById("src").value;
 const dest = document.getElementById("dest").value;
 const type = document.getElementById("type").value;
 
 if(!src || !dest){
     document.getElementById("result").innerText="Please enter both cities.";
+    isSearching = false; 
     return;
 }
+document.getElementById("result").innerText = "Searching...";
 
 const url = `http://localhost:3000/route?src=${src}&dest=${dest}&type=${type}`;
 
@@ -34,7 +47,15 @@ try{
 const response = await fetch(url);
 const data = await response.json();
 
+console.log(data);
+if (!data.result) {
+            document.getElementById("result").innerText = "No route found";
+            isSearching = false;
+            return;
+        }
+
 document.getElementById("result").innerText = data.result;
+
 
 /* -------- ADD THIS PART -------- */
 
@@ -48,16 +69,21 @@ const routeCities = routeLine
 .trim()
 .split(" ")
 .filter(city => city !== "");
-drawMap(routeCities);
-}
+ console.log("Route Cities:", routeCities);
+
+            if(routeCities.length > 0){
+                drawMap(routeCities);   // ✅ CALL ONLY HERE
+            }
+        }
+        isSearching = false;   // ✅ reset after processing
+
 
 /* -------- END -------- */
-
-}
+    }
 catch(error){
-
+console.error(error);
 document.getElementById("result").innerText="Server error.";
-
+isSearching = false;   // ✅ reset on error
 }
 
 }
@@ -103,9 +129,11 @@ return points;
 function drawMap(route){
 
 if(map){
+map.off();
 map.remove();
+map = null;
 }
-
+document.getElementById("map").innerHTML = "";
 map = L.map('map').setView([20.5937,78.9629],5);
 
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
@@ -145,7 +173,7 @@ color:'blue',
 weight:4
 }).addTo(map);
 
-
+if(curvePath.length === 0) return;
 /* ✈ ANIMATION */
 let plane = L.marker(curvePath[0],{
 icon:planeIcon,
@@ -217,3 +245,14 @@ list.appendChild(li);
 });
 
 }
+isSearching = false;
+document.getElementById("searchBtn").addEventListener("click", function(e){
+    e.preventDefault();   // 🔥 FORCE STOP reload
+    e.stopPropagation();
+    findRoute();
+});
+document.addEventListener("click", function(e){
+    if(e.target.tagName === "BUTTON"){
+        e.preventDefault();
+    }
+});

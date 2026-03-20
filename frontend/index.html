@@ -16,8 +16,7 @@
 <div class="search-card">
 
 <h2>Search Best Flight Route</h2>
-<!-- <h3>Route Visualization</h3>
-<div id="graph" style="height:400px;border:1px solid #ccc;"></div> -->
+
 <h3>Route Visualization</h3>
 <div id="map" style="height:500px;border:1px solid #ccc;"></div>
 
@@ -35,8 +34,9 @@
 <option value="time">Fastest Route</option>
 </select>
 
-<button onclick="findRoute()">Search Route</button>
-<button onclick="loadHistory()">Show Search History</button>
+<button type="button" id="searchBtn">Search Route</button>
+
+<button type="button" onclick="loadHistory()">Show Search History</button>
 
 <ul id="historyList"></ul>
 
