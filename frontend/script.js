@@ -1,14 +1,11 @@
-window.addEventListener("submit", function(e){
-    e.preventDefault();
-    console.log("Form submit blocked");
-}); 
+
 
 console.log("JS Loaded");
 let isSearching = false;
 const planeIcon = L.divIcon({
 className: 'plane-icon',
 html: "✈",
-// iconUrl: "614.png",
+
 iconSize: [30,30],
 iconAnchor: [20,20]
 });
@@ -23,14 +20,14 @@ Kolkata: [22.5726, 88.3639],
 Hyderabad: [17.3850, 78.4867],
 Ranchi:[23.3167, 85.3333],
 };
-async function findRoute(event){
-console.log("Function started");  
+async function findRoute(){
+  
 if(isSearching) return;
 isSearching = true;
 
-console.log("Button clicked");    
-const src = document.getElementById("src").value;
-const dest = document.getElementById("dest").value;
+  
+const src = document.getElementById("src").value.trim();
+const dest = document.getElementById("dest").value.trim();
 const type = document.getElementById("type").value;
 
 if(!src || !dest){
@@ -77,9 +74,7 @@ const routeCities = routeLine
         }
         isSearching = false;   // ✅ reset after processing
 
-
-/* -------- END -------- */
-    }
+ }
 catch(error){
 console.error(error);
 document.getElementById("result").innerText="Server error.";
@@ -245,14 +240,7 @@ list.appendChild(li);
 });
 
 }
-isSearching = false;
-document.getElementById("searchBtn").addEventListener("click", function(e){
-    e.preventDefault();   // 🔥 FORCE STOP reload
-    e.stopPropagation();
+
+document.getElementById("searchBtn").addEventListener("click", function(){
     findRoute();
-});
-document.addEventListener("click", function(e){
-    if(e.target.tagName === "BUTTON"){
-        e.preventDefault();
-    }
 });
