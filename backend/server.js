@@ -43,6 +43,7 @@ app.get("/route", (req, res) => {
         res.json({ error: error.message });
         return;
     }
+    // console.log("RAW OUTPUT:\n", stdout); 
 
     
     const insertQuery = `
@@ -56,7 +57,32 @@ app.get("/route", (req, res) => {
         }
     });
 
-    res.json({ result: stdout });
+    const response = {};
+const text = stdout;
+
+// DIJKSTRA
+if(text.includes("DIJKSTRA")){
+    const start = text.indexOf("DIJKSTRA");
+    const end = text.includes("ASTAR") ? text.indexOf("ASTAR") : text.length;
+    response.dijkstra = text.substring(start, end);
+}
+
+// ASTAR
+if(text.includes("ASTAR")){
+    const start = text.indexOf("ASTAR");
+    const end = text.includes("BFS") ? text.indexOf("BFS") : text.length;
+    response.astar = text.substring(start, end);
+}
+
+// BFS
+if(text.includes("BFS")){
+    const start = text.indexOf("BFS");
+    response.bfs = text.substring(start);
+}
+// console.log("PARSED:", response);
+
+res.json(response);
+
 
 });
 

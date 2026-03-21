@@ -24,15 +24,23 @@ async function findRoute(){
   
 if(isSearching) return;
 isSearching = true;
+const btn = document.getElementById("searchBtn");
+btn.disabled = true;
 
   
 const src = document.getElementById("src").value.trim();
 const dest = document.getElementById("dest").value.trim();
 const type = document.getElementById("type").value;
-
+if(!cityCoordinates[src] || !cityCoordinates[dest]){
+    document.getElementById("result").innerText = "❌ Invalid city name";
+    isSearching = false;
+    btn.disabled = false;
+    return;
+}
 if(!src || !dest){
     document.getElementById("result").innerText="Please enter both cities.";
     isSearching = false; 
+    btn.disabled = false;   
     return;
 }
 document.getElementById("result").innerText = "Searching...";
@@ -45,40 +53,73 @@ const response = await fetch(url);
 const data = await response.json();
 
 console.log(data);
-if (!data.result) {
+if (!data.dijkstra && !data.astar && !data.bfs) {
             document.getElementById("result").innerText = "No route found";
-            isSearching = false;
-            return;
+
+        return;
         }
 
-document.getElementById("result").innerText = data.result;
+let html = "";
+
+if(data.dijkstra){
+    html += `
+    <div class="result-box dijkstra">
+        <h3>🚀 Dijkstra (Best Route)</h3>
+        <p>${data.dijkstra.replace(/\r?\n/g,"<br>")}</p>
+    </div>`;
+}
+
+if(data.astar){
+    html += `
+    <div class="result-box astar">
+        <h3>⭐ A* Search</h3>
+        <p>${data.astar.replace(/\r?\n/g,"<br>")}</p>
+    </div>`;
+}
+
+if(data.bfs){
+    html += `
+    <div class="result-box bfs">
+        <h3>📍 BFS (Minimum Stops)</h3>
+        <p>${data.bfs.replace(/\r?\n/g,"<br>")}</p>
+    </div>`;
+}
+
+document.getElementById("result").innerHTML = html;
 
 
-/* -------- ADD THIS PART -------- */
+// ✅ Extract route from Dijkstra for map
 
-const lines = data.result.split("\n");
+if(data.dijkstra){
 
-if(lines.length > 1){
+    const lines = data.dijkstra.split("/\r?\n");
 
-const routeLine = lines[1]; 
-const routeCities = routeLine
-.replace("Route: ", "")
-.trim()
-.split(" ")
-.filter(city => city !== "");
- console.log("Route Cities:", routeCities);
+    let routeLine = lines.find(line => line.includes("Route:"));
 
-            if(routeCities.length > 0){
-                drawMap(routeCities);   // ✅ CALL ONLY HERE
-            }
+    if(routeLine){
+        const routeCities = routeLine
+            .replace("Route:", "")
+            .trim()
+            .split(" ")
+            .filter(city => city !== "");
+
+        console.log("Route Cities:", routeCities);
+
+        if(routeCities.length > 0){
+            drawMap(routeCities);
         }
-        isSearching = false;   // ✅ reset after processing
+    }
+}
+        isSearching = false; 
+        btn.disabled= false;  // ✅ reset after processing
 
  }
 catch(error){
 console.error(error);
-document.getElementById("result").innerText="Server error.";
-isSearching = false;   // ✅ reset on error
+console.error("Frontend error:", error);
+document.getElementById("result").innerText="Something went wrong (check console)";
+isSearching = false; 
+btn.disabled = false;  
 }
 
 }
@@ -117,7 +158,7 @@ t*t*lng2;
 points.push([lat,lng]);
 
 }
-
+ 
 return points;
 
 }

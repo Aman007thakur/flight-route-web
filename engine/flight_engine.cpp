@@ -32,7 +32,7 @@ void loadFromFile(string filename)
     }
 }
 
-void dijkstraMulti(string start, string end, string criteria)
+pair<vector<string>, int> dijkstraMulti(string start, string end, string criteria)
 {
     unordered_map<string, int> dist;
     unordered_map<string, string> parent;
@@ -51,11 +51,10 @@ void dijkstraMulti(string start, string end, string criteria)
 
     while (!pq.empty())
     {
-        auto top = pq.top();
+        pair<int, string> top = pq.top();
+int currentDist = top.first;
+string currentCity = top.second;
         pq.pop();
-
-        int currentDist = top.first;
-        string currentCity = top.second;
 
         for (auto neighbor : graph[currentCity])
         {
@@ -72,21 +71,16 @@ void dijkstraMulti(string start, string end, string criteria)
             {
                 dist[neighbor.dest] = currentDist + weight;
                 parent[neighbor.dest] = currentCity;
-
-                pq.push({dist[neighbor.dest], neighbor.dest});
+                pq.push(make_pair(dist[neighbor.dest], neighbor.dest));
             }
         }
     }
 
-    if (dist[end] == INT_MAX)
-    {
-        cout << "No route found";
-        return;
-    }
-
-    cout << "Optimal " << criteria << " = " << dist[end] << endl;
-
     vector<string> path;
+
+    if (dist[end] == INT_MAX)
+        return {path, -1};
+
     string temp = end;
 
     while (temp != start)
@@ -98,11 +92,42 @@ void dijkstraMulti(string start, string end, string criteria)
     path.push_back(start);
     reverse(path.begin(), path.end());
 
-    cout << "Route: ";
-    for (auto city : path)
-        cout << city << " ";
+    return {path, dist[end]};
 }
+vector<string> bfs(string start, string end)
+{
+    queue<vector<string>> q;
+    unordered_map<string, bool> visited;
 
+    q.push({start});
+    visited[start] = true;
+
+    while (!q.empty())
+    {
+        vector<string> path = q.front();
+        q.pop();
+
+        string last = path.back();
+
+        if (last == end)
+            return path;
+
+        for (auto neighbor : graph[last])
+        {
+            if (!visited[neighbor.dest])
+            {
+                visited[neighbor.dest] = true;
+
+                vector<string> newPath = path;
+                newPath.push_back(neighbor.dest);
+
+                q.push(newPath);
+            }
+        }
+    }
+
+    return {};
+}
 int main(int argc, char *argv[])
 {
     if (argc < 4)
@@ -116,8 +141,32 @@ int main(int argc, char *argv[])
     string type = argv[3];
 
     loadFromFile("../routes.txt");
+    pair<vector<string>, int> result = dijkstraMulti(src, dest, type);
 
-    dijkstraMulti(src, dest, type);
+vector<string> dijkstraPath = result.first;
+int dijkstraCost = result.second;
+// DIJKSTRA OUTPUT
+cout << "DIJKSTRA\n";
+cout << "Route: ";
+for (auto city : dijkstraPath)
+    cout << city << " ";
+cout << "\nValue: " << dijkstraCost << "\n\n";
+
+// ASTAR (TEMP SAME AS DIJKSTRA)
+cout << "ASTAR\n";
+cout << "Route: ";
+for (auto city : dijkstraPath)
+    cout << city << " ";
+cout << "\nValue: " << dijkstraCost << "\n\n";
+
+// BFS
+auto bfsPath = bfs(src, dest);
+
+cout << "BFS\n";
+cout << "Route: ";
+for (auto city : bfsPath)
+    cout << city << " ";
+cout << "\nStops: " << bfsPath.size() - 1 << "\n";
 
     return 0;
 }
