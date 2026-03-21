@@ -14,20 +14,22 @@ padding:20px;
 
 .search-card{
 background:white;
-width:350px;
+width:90%;
 margin:40px auto;
 padding:25px;
 border-radius:12px;
+max-width: 400px;
 box-shadow:0px 4px 10px rgba(0,0,0,0.2);
 }
 
 .result-card{
 background:white;
-width:500px;
+width:90%;
 margin:20px auto;
 padding:20px;
 border-radius:12px;
 box-shadow:0px 4px 10px rgba(0,0,0,0.2);
+max-width: 1000px;
 }
 
 input,select{
@@ -70,10 +72,12 @@ transition: transform 0.2s linear;
     background: #f9f9f9;
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     transition: transform 0.2s ease;
+    height:100%;
+    text-align: center;
 }
 
 .result-box:hover {
-    transform: scale(1.02);
+    transform: translateY(-5px);
 }
 
 .dijkstra {
@@ -94,4 +98,26 @@ transition: transform 0.2s linear;
 
 .result-box p {
     line-height: 1.6;
+}
+#result {
+    display: grid;
+    grid-template-columns: 1fr;  /* default: vertical */
+    gap: 20px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-top: 10px;
+    align-items: stretch;
+}
+/* For tablets and larger screens */
+@media (min-width: 768px) {
+    #result {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* For desktop (landscape wide screen) */
+@media (min-width: 1024px) {
+    #result {
+        grid-template-columns: repeat(3, 1fr);
+    }
 }
