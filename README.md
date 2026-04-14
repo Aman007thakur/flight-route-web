@@ -63,7 +63,7 @@ Integrated C++ engine with Node.js backend
 Built responsive UI with real-time visualization
 🛠️ Setup Instructions
 1. Clone Repository
-git clone https://github.com/your-username/flight-route-optimizer.git
+git clone https://github.com/Aman007thakur/flight-route-web.git
 cd flight-route-optimizer
 2. Install Backend Dependencies
 npm install
